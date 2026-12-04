@@ -446,6 +446,11 @@ field.classList.add("hit-flash");
 }
 
 function endGame() {
+ if (score > highScore) {
+    highScore = score;
+    localStorage.setItem("diamondHighScore", highScore);
+}
+document.getElementById("highScore").textContent = highScore;
     stopGame();
     document.getElementById("finalScore").textContent = score;
     showScreen("gameOverScreen");
