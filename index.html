@@ -402,6 +402,10 @@ function finishPitch(hit) {
 
     if (hit) {
         score++;
+     const field = document.querySelector(".field");
+field.classList.remove("hit-flash");
+void field.offsetWidth;
+field.classList.add("hit-flash");
         feedback.textContent = "HIT! +1";
         feedback.style.color = "#aaff91";
     } else {
