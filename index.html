@@ -380,7 +380,7 @@ function swing() {
     const elapsed = performance.now() - pitchStart;
     const targetTime = duration * (50 / 70);
 
-    const hit = Math.abs(elapsed - targetTime) <= 125;
+    const hit = Math.abs(elapsed - targetTime) <= 90;
 
     finishPitch(hit);
 }
