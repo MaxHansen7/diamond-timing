@@ -184,6 +184,13 @@ button:focus-visible {
 .small {
     font-size: 13px;
     color: #c5d9ca;
+}@keyframes hitFlash {
+    0% { box-shadow: inset 0 0 0 200px #aaff9166; }
+    100% { box-shadow: inset 0 0 0 0 transparent; }
+}
+
+.hit-flash {
+    animation: hitFlash 0.4s ease-out;
 }
 </style>
 </head>
