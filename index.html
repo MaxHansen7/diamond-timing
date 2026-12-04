@@ -319,6 +319,7 @@ const zone = document.getElementById("zone");
 const feedback = document.getElementById("feedback");
 
 let score = 0;
+ let highScore = Number(localStorage.getItem("diamondHighScore")) || 0;
 let strikes = 0;
 let duration = 1500;
 let pitchStart = 0;
