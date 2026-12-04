@@ -1,0 +1,454 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diamond Timing</title>
+<style>
+* {
+    box-sizing: border-box;
+}
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #10251b;
+    color: white;
+    font-family: "Courier New", monospace;
+    padding: 16px;
+}
+.game {
+    width: 100%;
+    max-width: 760px;
+    background: #183b29;
+    border: 3px solid #e4c477;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 12px 40px #0008;
+}
+h1 {
+    color: #ffe09a;
+    font-size: clamp(30px, 6vw, 52px);
+    margin: 15px 0;
+    letter-spacing: 3px;
+    text-shadow: 3px 3px #000;
+}
+h2 {
+    color: #ffe09a;
+}
+p {
+    line-height: 1.6;
+}
+button {
+    background: #e4c477;
+    color: #142b1e;
+    border: 0;
+    border-radius: 8px;
+    padding: 15px 26px;
+    margin: 7px;
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px #96783c;
+    touch-action: manipulation;
+}
+button:hover {
+    background: #ffe09a;
+}
+button:active {
+    transform: translateY(3px);
+    box-shadow: 0 1px #96783c;
+}
+button:focus-visible {
+    outline: 3px solid white;
+    outline-offset: 4px;
+}
+.screen {
+    display: none;
+}
+.screen.active {
+    display: block;
+}
+.scoreboard {
+    display: flex;
+    justify-content: space-around;
+    gap: 8px;
+    background: #0c2117;
+    border-radius: 10px;
+    padding: 15px 5px;
+    margin-bottom: 15px;
+}
+.stat {
+    font-size: 13px;
+    color: #d6e8d9;
+}
+.stat strong {
+    display: block;
+    font-size: 27px;
+    color: #ffe09a;
+    margin-top: 5px;
+}
+.field {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border: 3px solid #b8d59c;
+    border-radius: 10px;
+    background: repeating-linear-gradient(
+        90deg,
+        #377d43 0%,
+        #377d43 12.5%,
+        #408e4d 12.5%,
+        #408e4d 25%
+    );
+}
+.field svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+#ball {
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fffdf3;
+    border: 2px solid #d4d4d4;
+    box-shadow: 2px 3px 5px #0006;
+    left: 50%;
+    top: 20%;
+    transform: translate(-50%, -50%);
+}
+#ball::before,
+#ball::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    width: 5px;
+    border: 1.5px dashed #bd3535;
+    border-radius: 50%;
+}
+#ball::before {
+    left: 1px;
+}
+#ball::after {
+    right: 1px;
+}
+#zone {
+    position: absolute;
+    left: 50%;
+    top: 70%;
+    width: 20%;
+    height: 10%;
+    transform: translate(-50%, -50%);
+    background: #ffe09a33;
+    border: 3px dashed #ffe09a;
+    border-radius: 8px;
+}
+#feedback {
+    position: absolute;
+    top: 10%;
+    left: 0;
+    width: 100%;
+    font-size: clamp(22px, 5vw, 36px);
+    font-weight: bold;
+    text-shadow: 2px 2px #000;
+    pointer-events: none;
+}
+#swingButton {
+    width: 85%;
+    max-width: 360px;
+    font-size: 24px;
+    margin-top: 18px;
+}
+.instructions {
+    font-size: 14px;
+    color: #d1e5d6;
+}
+.logo {
+    font-size: 75px;
+    margin-top: 20px;
+}
+.final-score {
+    font-size: 64px;
+    font-weight: bold;
+    color: #ffe09a;
+    margin: 15px;
+}
+.small {
+    font-size: 13px;
+    color: #c5d9ca;
+}
+</style>
+</head>
+<body>
+
+<main class="game">
+
+<section id="titleScreen" class="screen active">
+    <div class="logo">⚾</div>
+    <h1>DIAMOND<br>TIMING</h1>
+    <p>Step up to the plate.<br>Time your swing. Chase your high score.</p>
+    <button id="playButton">PLAY BALL</button>
+    <button id="creditsButton">CREDITS</button>
+    <p class="small">An original baseball arcade game</p>
+</section>
+
+<section id="playScreen" class="screen">
+    <h2>DIAMOND TIMING</h2>
+
+    <div class="scoreboard">
+        <div class="stat">
+            SCORE
+            <strong id="score">0</strong>
+        </div>
+        <div class="stat">
+            STRIKES
+            <strong id="strikes">0/3</strong>
+        </div>
+        <div class="stat">
+            LEVEL
+            <strong id="level">1</strong>
+        </div>
+    </div>
+
+    <div class="field">
+        <svg viewBox="0 0 600 375" preserveAspectRatio="none"
+             aria-hidden="true">
+            <path d="M300 320 L70 125 Q300 -70 530 125 Z"
+                  fill="#bc8959"/>
+            <path d="M300 275 L135 125 L300 5 L465 125 Z"
+                  fill="#438b48"/>
+            <path d="M300 320 L70 125 M300 320 L530 125"
+                  stroke="#fff7df" stroke-width="3"/>
+            <circle cx="300" cy="75" r="25" fill="#c99968"/>
+            <rect x="287" y="72" width="26" height="6"
+                  fill="#fff7df"/>
+            <rect x="69" y="114" width="18" height="18"
+                  fill="white" transform="rotate(45 78 123)"/>
+            <rect x="513" y="114" width="18" height="18"
+                  fill="white" transform="rotate(45 522 123)"/>
+            <polygon points="285,310 315,310 315,322 300,335 285,322"
+                     fill="white"/>
+            <rect x="248" y="285" width="25" height="50"
+                  fill="none" stroke="#fff7df" stroke-width="2"/>
+            <rect x="327" y="285" width="25" height="50"
+                  fill="none" stroke="#fff7df" stroke-width="2"/>
+        </svg>
+        <div id="zone"></div>
+        <div id="ball"></div>
+        <div id="feedback" role="status" aria-live="polite"></div>
+    </div>
+
+    <button id="swingButton">SWING!</button>
+    <p class="instructions">
+        Press SPACE or tap SWING when the ball reaches the gold zone.
+        Three strikes and you're out!
+    </p>
+</section>
+
+<section id="gameOverScreen" class="screen">
+    <div class="logo">⚾</div>
+    <h1>GAME OVER</h1>
+    <p>Three strikes! You're out.</p>
+    <p>FINAL SCORE</p>
+    <div id="finalScore" class="final-score">0</div>
+    <button id="restartButton">PLAY AGAIN</button>
+    <button id="menuButton">MAIN MENU</button>
+</section>
+
+<section id="creditsScreen" class="screen">
+    <h1>CREDITS</h1>
+    <h2>Made with AI: ChatGPT</h2>
+    <p>
+        The student designed the original game concept,
+        selected the gameplay features, and planned the
+        game mechanics.
+    </p>
+    <p>
+        ChatGPT assisted with HTML, CSS, JavaScript,
+        and the original game graphics.
+    </p>
+    <p>
+        Created for AI 101.
+        No copyrighted characters, logos, music,
+        or real-money mechanics.
+    </p>
+    <button id="backButton">BACK</button>
+</section>
+
+</main>
+
+<script>
+const ball = document.getElementById("ball");
+const zone = document.getElementById("zone");
+const feedback = document.getElementById("feedback");
+
+let score = 0;
+let strikes = 0;
+let duration = 1500;
+let pitchStart = 0;
+let pitchActive = false;
+let playing = false;
+let animationId = 0;
+let nextTimer = 0;
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(screen => {
+        screen.classList.remove("active");
+    });
+    document.getElementById(id).classList.add("active");
+}
+
+function updateScoreboard() {
+    document.getElementById("score").textContent = score;
+    document.getElementById("strikes").textContent = strikes + "/3";
+    document.getElementById("level").textContent =
+        Math.min(10, 1 + Math.floor(score / 5));
+}
+
+function stopGame() {
+    playing = false;
+    pitchActive = false;
+    cancelAnimationFrame(animationId);
+    clearTimeout(nextTimer);
+}
+
+function startGame() {
+    stopGame();
+    score = 0;
+    strikes = 0;
+    duration = 1500;
+    playing = true;
+
+    showScreen("playScreen");
+    updateScoreboard();
+    feedback.textContent = "GET READY!";
+    feedback.style.color = "#ffe09a";
+    ball.style.display = "none";
+    document.getElementById("swingButton").focus();
+
+    nextTimer = setTimeout(startPitch, 1000);
+}
+
+function startPitch() {
+    if (!playing) return;
+
+    duration = Math.max(
+        600,
+        1500 - Math.floor(score / 5) * 100
+    );
+
+    pitchActive = true;
+    pitchStart = performance.now();
+
+    feedback.textContent = "";
+    ball.style.display = "block";
+    ball.style.top = "20%";
+
+    const zoneHeight = 70 * (250 / duration);
+    zone.style.height = zoneHeight + "%";
+
+    animationId = requestAnimationFrame(animatePitch);
+}
+
+function animatePitch(now) {
+    if (!playing || !pitchActive) return;
+
+    const elapsed = now - pitchStart;
+    const progress = Math.min(elapsed / duration, 1);
+
+    ball.style.top = (20 + progress * 70) + "%";
+
+    if (progress >= 1) {
+        finishPitch(false);
+        return;
+    }
+
+    animationId = requestAnimationFrame(animatePitch);
+}
+
+function swing() {
+    if (!playing || !pitchActive) return;
+
+    const elapsed = performance.now() - pitchStart;
+    const targetTime = duration * (50 / 70);
+
+    const hit = Math.abs(elapsed - targetTime) <= 125;
+
+    finishPitch(hit);
+}
+
+function finishPitch(hit) {
+    if (!pitchActive) return;
+
+    pitchActive = false;
+    cancelAnimationFrame(animationId);
+
+    ball.style.display = "none";
+
+    if (hit) {
+        score++;
+        feedback.textContent = "HIT! +1";
+        feedback.style.color = "#aaff91";
+    } else {
+        strikes++;
+        feedback.textContent = "STRIKE!";
+        feedback.style.color = "#ff8b8b";
+    }
+
+    updateScoreboard();
+
+    if (strikes >= 3) {
+        nextTimer = setTimeout(endGame, 800);
+    } else {
+        nextTimer = setTimeout(startPitch, 850);
+    }
+}
+
+function endGame() {
+    stopGame();
+    document.getElementById("finalScore").textContent = score;
+    showScreen("gameOverScreen");
+}
+
+document.getElementById("playButton")
+    .addEventListener("click", startGame);
+
+document.getElementById("restartButton")
+    .addEventListener("click", startGame);
+
+document.getElementById("swingButton")
+    .addEventListener("click", swing);
+
+document.getElementById("creditsButton")
+    .addEventListener("click", () => showScreen("creditsScreen"));
+
+document.getElementById("backButton")
+    .addEventListener("click", () => showScreen("titleScreen"));
+
+document.getElementById("menuButton")
+    .addEventListener("click", () => {
+        stopGame();
+        showScreen("titleScreen");
+    });
+
+document.addEventListener("keydown", event => {
+    if (event.code === "Space" && playing) {
+        event.preventDefault();
+
+        if (!event.repeat) {
+            swing();
+        }
+    }
+});
+</script>
+
+</body>
+</html>
